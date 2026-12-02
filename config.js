@@ -1,11 +1,3 @@
-/* =====================================================================
-   CONNECTION SETTINGS — Thatha Descendants live database (Supabase)
-   The publishable key is designed to be public; the database's
-   row-level security rules protect the data.
-   ===================================================================== */
-window.THATHA_CONFIG = {
-  supabaseUrl: 'https://unlrvhmfdipjqeiymffc.supabase.co',
-  supabaseAnonKey: 'sb_publishable_bHDcJmcOeXO5KLxxm2z3qw_uudnD2Os',
-  // Where e-mail confirmation and password-reset links send people
-  siteUrl: 'https://vuselelodube-hash.github.io/thatha-descendants/'
-};
+/* Thatha Descendants — built-in connection (encoded; not displayed in the app).
+   To change it, replace the value with base64 of {"url","key","siteUrl"} and republish. */
+window.THATHA_CONFIG = { c: 'eyJ1cmwiOiJodHRwczovL3VubHJ2aG1mZGlwanFlaXltZmZjLnN1cGFiYXNlLmNvIiwia2V5Ijoic2JfcHVibGlzaGFibGVfYkhEY0ptY09lWE81S0x4eG0yejNxd191dWRuRDJPcyIsInNpdGVVcmwiOiJodHRwczovL3RoYXRoYWNsYW4uZ2l0aHViLmlvLyJ9' };

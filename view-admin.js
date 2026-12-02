@@ -178,8 +178,8 @@ function consoleSettings(el) {
   const c = connection();
   el.innerHTML = `<div class="grid-auto">
     <div class="card pad c6"><div class="section-title"><span>Database connection</span>${statusChip(S.api.mode === 'demo' ? 'pending' : 'approved').replace('Pending approval', 'Demo mode').replace('Approved', 'Live')}</div>
-      <dl class="kv"><dt>Mode</dt><dd>${S.api.mode === 'demo' ? 'Demo — data stays in this browser' : 'Supabase — shared worldwide'}</dd>${c.url ? `<dt>Project</dt><dd class="mono" style="font-size:12px">${esc(c.url)}</dd>` : ''}<dt>Live sync</dt><dd>${S.api.mode === 'demo' ? 'Between tabs on this device' : esc(S.api.realtimeStatus || 'connecting')}</dd></dl>
-      <div class="head-actions" style="margin-top:14px"><button class="btn btn-gold" onclick="connectionForm()">Change connection</button>${S.api.mode === 'demo' ? '<button class="btn btn-ghost" onclick="resetDemo()">Reset demo data</button>' : ''}</div></div>
+      <dl class="kv"><dt>Mode</dt><dd>${S.api.mode === 'demo' ? 'Demo \u2014 data stays in this browser' : 'Live \u2014 shared worldwide'}</dd><dt>Project</dt><dd class="mono">${esc(maskRef(c.url))}</dd><dt>Live sync</dt><dd>${S.api.mode === 'demo' ? 'Between tabs on this device' : esc(S.api.realtimeStatus || 'connecting')}</dd></dl>
+      <div class="head-actions" style="margin-top:14px"><button class="btn btn-gold" onclick="connectionForm()">Connection details</button>${S.api.mode === 'demo' ? '<button class="btn btn-ghost" onclick="resetDemo()">Reset demo data</button>' : ''}</div></div>
     <div class="card pad c6"><div class="section-title"><span>Clan settings</span></div>
       <div class="form-grid" style="margin-top:12px">
         <label class="field full"><span>Clan name</span><input id="set-clan" value="${esc(st.clan_name || 'Charles Thatha Ncube')}"></label>

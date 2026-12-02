@@ -32,27 +32,43 @@ const NAV = [
 const TITLES = { dashboard: 'Dashboard', events: 'Events & History', lineage: 'Family Tree', ledger: 'Contributions', reports: 'Reports', confirm: 'Confirm Payments', members: 'Members', console: 'Super Console', profile: 'Profile & Themes' };
 
 // ---------------- Connection ----------------
-function connection() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem('thatha_conn') || '{}'); } catch (_) {}
+// Built-in settings come encoded from config.js and are never shown on screen.
+function builtInConnection() {
   const cfg = window.THATHA_CONFIG || {};
-  return { url: saved.url || cfg.supabaseUrl || '', key: saved.key || cfg.supabaseAnonKey || '', siteUrl: saved.siteUrl || cfg.siteUrl || '', forceDemo: !!saved.forceDemo };
+  if (cfg.c) { try { return JSON.parse(decodeURIComponent(escape(atob(cfg.c)))); } catch (_) { return {}; } }
+  return { url: cfg.supabaseUrl || '', key: cfg.supabaseAnonKey || '', siteUrl: cfg.siteUrl || '' };
 }
-function connectionForm(after = 'auth') {
+function connection() {
+  const b = builtInConnection();
+  let saved = {};
+  // A per-device override is only honoured when no connection is built in (first-time setup / demo).
+  if (!b.url) { try { saved = JSON.parse(localStorage.getItem('thatha_conn') || '{}'); } catch (_) {} }
+  return { url: saved.url || b.url || '', key: saved.key || b.key || '', siteUrl: saved.siteUrl || b.siteUrl || '', forceDemo: !!saved.forceDemo, builtIn: !!b.url };
+}
+const maskRef = (url) => { const m = /^https:\/\/([a-z0-9]+)\./.exec(url || ''); return m ? `${m[1].slice(0, 4)}\u2026${m[1].slice(-3)}` : 'not set'; };
+function connectionForm() {
   const c = connection();
+  if (c.builtIn && !can.super()) return;
+  if (c.builtIn) {
+    const m = openModal(`<h3>Database connection</h3>
+      <p class="mdesc">This app is permanently connected to the clan's live database. The connection details are built into the app and are not displayed. To change them, update the app's configuration and republish it.</p>
+      <dl class="kv"><dt>Status</dt><dd>${S.api.mode === 'supabase' ? 'Connected \u2713' : 'Not connected'}</dd><dt>Project</dt><dd class="mono">${esc(maskRef(c.url))}</dd><dt>Live sync</dt><dd>${esc(S.api.realtimeStatus || 'connecting')}</dd></dl>
+      <div class="modal-actions"><button class="btn btn-gold" data-x>Close</button></div>`);
+    m.querySelector('[data-x]').onclick = () => closeModal(m);
+    return;
+  }
   const m = openModal(`<h3>Database connection</h3>
-    <p class="mdesc">Connect to your Supabase project so all family members share one live ledger. Find these in Supabase → Project Settings → API. Leave empty to use Demo mode.</p>
+    <p class="mdesc">First-time setup: enter the Supabase project details. They are stored only on this device and are not shown again.</p>
     <div class="form-grid" style="margin-top:14px">
-      <label class="field full"><span>Project URL</span><input name="url" type="url" placeholder="https://xxxx.supabase.co" value="${esc(c.url)}"></label>
-      <label class="field full"><span>Anon public key</span><textarea name="key" rows="3" placeholder="eyJhbGciOi…">${esc(c.key)}</textarea></label>
-      <label class="field full"><span>Web address of the portal (for e-mail links)</span><input name="siteUrl" type="url" placeholder="https://thatha.example.org" value="${esc(c.siteUrl)}"></label>
+      <label class="field full"><span>Project URL</span><input name="url" type="password" autocomplete="off" placeholder="https://xxxx.supabase.co"></label>
+      <label class="field full"><span>Publishable key</span><input name="key" type="password" autocomplete="off" placeholder="sb_publishable_\u2026"></label>
+      <label class="field full"><span>Web address of the portal</span><input name="siteUrl" type="url" autocomplete="off" placeholder="https://\u2026"></label>
     </div>
-    <div class="modal-actions"><button class="btn btn-ghost" data-demo>Use Demo mode</button><button class="btn btn-ghost" data-x>Cancel</button><button class="btn btn-gold" data-ok>Save &amp; reconnect</button></div>`);
+    <div class="modal-actions"><button class="btn btn-ghost" data-x>Cancel</button><button class="btn btn-gold" data-ok>Save &amp; reconnect</button></div>`);
   m.querySelector('[data-x]').onclick = () => closeModal(m);
-  m.querySelector('[data-demo]').onclick = () => { localStorage.setItem('thatha_conn', JSON.stringify({ forceDemo: true })); location.reload(); };
   m.querySelector('[data-ok]').onclick = () => {
     const f = formData(m);
-    if (f.url && !/^https:\/\/.+/.test(f.url)) return toast('The project URL must start with https://', true);
+    if (!/^https:\/\/.+/.test(f.url)) return toast('The project URL must start with https://', true);
     localStorage.setItem('thatha_conn', JSON.stringify({ url: f.url, key: f.key, siteUrl: f.siteUrl }));
     location.reload();
   };
@@ -122,7 +138,7 @@ function renderSignIn(a, tab) {
     <div id="auth-body"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap">
       <span class="t-muted" style="font-size:11.5px">${demo ? '<b class="t-warn">Demo mode</b> · data stays on this device' : '🔒 Secured by Supabase'}</span>
-      <button class="linkish" onclick="connectionForm()">Database connection</button>
+      ${demo ? '<button class="linkish" onclick="connectionForm()">Database connection</button>' : ''}
     </div>
   </div>`;
   const body = $('#auth-body');
